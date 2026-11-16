@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-visual">
   <title>CarRent - Quản Lý Thuê Xe</title>
   
 <!-- ==================== PWA ICONS & MANIFEST ==================== -->
@@ -1585,6 +1585,250 @@ body { overflow-x: clip; }
   .tab-enter-right, .tab-enter-left { animation: none !important; }
   .tab-indicator.ready { transition: none; }
 }
+
+/* ==================== LIQUID GLASS — ÁP DỤNG TOÀN ỨNG DỤNG ==================== */
+:root {
+  --glass-fill:        linear-gradient(135deg, rgba(255,255,255,0.66) 0%, rgba(255,255,255,0.34) 100%);
+  --glass-fill-strong: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0.62) 100%);
+  --glass-border:      1px solid rgba(255,255,255,0.75);
+  --glass-blur:        blur(20px) saturate(170%);
+  --glass-shadow:      0 10px 30px rgba(15,23,42,0.10), 0 2px 6px rgba(15,23,42,0.05),
+                       inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(255,255,255,0.30),
+                       inset 0 0 14px rgba(255,255,255,0.30);
+  --glass-shadow-lg:   0 28px 70px rgba(15,23,42,0.28), 0 6px 16px rgba(15,23,42,0.10),
+                       inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 18px rgba(255,255,255,0.35);
+}
+
+/* Nền có màu để kính có thứ để "khúc xạ" (đứng yên, không chuyển động) */
+body, body.pro-mode {
+  background: linear-gradient(135deg, #eef4ff 0%, #e4f4ff 45%, #f1eaff 100%) !important;
+  background-attachment: fixed !important;
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(520px 420px at 12% 8%,   rgba(59,130,246,0.30), transparent 70%),
+    radial-gradient(480px 400px at 92% 22%,  rgba(168,85,247,0.22), transparent 70%),
+    radial-gradient(560px 460px at 30% 96%,  rgba(14,165,233,0.25), transparent 70%),
+    radial-gradient(420px 360px at 98% 92%,  rgba(236,72,153,0.16), transparent 70%);
+}
+
+/* Khối kính chính */
+.card, .pro-card, .pro-tabs, .pro-stat-card {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.pro-stat-card { background: linear-gradient(135deg, rgba(255,255,255,0.55), rgba(255,255,255,0.28)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 12px rgba(15,23,42,0.05); }
+
+/* Hộp thoại / popup / menu: kính đặc hơn để chữ dễ đọc */
+.modal-content, .action-popup-content, .pro-modal-box, .login-box,
+.profile-dropdown, .notif-dropdown {
+  background: var(--glass-fill-strong) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow-lg) !important;
+}
+.modal-header { background: rgba(255,255,255,0.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.modal, .action-popup, .pro-modal-overlay { background: rgba(15,23,42,0.30); }
+#loginScreen { background: linear-gradient(135deg, #eef4ff 0%, #e4f4ff 45%, #f1eaff 100%); }
+
+/* Nút tròn trên topbar & nút nhanh: kính */
+.profile-btn, .notif-btn, .action-btn {
+  background: linear-gradient(135deg, rgba(255,255,255,0.72), rgba(255,255,255,0.36)) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.85) !important;
+  box-shadow: 0 4px 14px rgba(15,23,42,0.12), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+}
+
+/* Nút bấm màu: thêm viền sáng + vệt bóng kiểu kính */
+.btn { border: 1px solid rgba(255,255,255,0.35); }
+.btn-primary, .btn-success, .btn-danger, .btn-info, .btn-edit, .btn-note, .btn-secondary {
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0) 55%);
+}
+.fab { border: 1px solid rgba(255,255,255,0.5);
+       background-image: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0) 55%); }
+
+/* Ô nhập liệu & lựa chọn: kính mờ */
+input, select, textarea, .pro-controls input, .pro-controls select {
+  background: rgba(255,255,255,0.55);
+  border: 1.5px solid rgba(203,213,225,0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+input:focus, select:focus, textarea:focus { background: rgba(255,255,255,0.85); }
+.type-btn { background: rgba(255,255,255,0.45); border-color: rgba(203,213,225,0.85); }
+.type-btn.active { background: rgba(219,234,254,0.85); }
+.login-method-tab.active { background: rgba(255,255,255,0.9); }
+
+/* Tab Pro */
+.pro-tab.active { background: linear-gradient(180deg, rgba(59,130,246,0.95), rgba(37,99,235,0.95)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 12px rgba(37,99,235,0.3); }
+
+/* Bảng: tiêu đề + cột đầu sticky giữ độ đặc vừa đủ để không lộ chữ khi cuộn ngang */
+th, .pro-table th { background: rgba(241,245,249,0.70); }
+#activeContractTable th:first-child, #completedContractTable th:first-child { background: rgba(241,245,249,0.94); }
+#activeContractTable td:first-child, #completedContractTable td:first-child { background: rgba(255,255,255,0.94); }
+#carTable td { background: rgba(255,255,255,0.55); }
+th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.55); }
+.table-container { box-shadow: none; }
+
+/* Thanh tab desktop: kính (mobile có kiểu riêng ở khối bên dưới) */
+.tabs {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Máy không hỗ trợ làm mờ nền / người dùng bật "giảm trong suốt": dùng nền đặc */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card, .pro-card, .pro-tabs, .tabs { background: rgba(255,255,255,0.92); }
+  .modal-content, .action-popup-content, .pro-modal-box, .login-box,
+  .profile-dropdown, .notif-dropdown { background: #fff !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card, .pro-card, .pro-tabs, .tabs, .modal-content, .action-popup-content, .pro-modal-box,
+  .login-box, .profile-dropdown, .notif-dropdown { background: #fff !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ==================== MOBILE: THANH TAB KIỂU LIQUID GLASS ==================== */
+/* Desktop: hiện tên đầy đủ, ẩn tên rút gọn */
+.tab-short { display: none; }
+.tab-ico { margin-right: 6px; }
+
+@media (max-width: 768px) {
+  :root { --nav-h: 62px; --nav-gap: 10px; }
+
+  body {
+    padding-bottom: calc(var(--nav-h) + var(--nav-gap) + 90px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Thanh tab: viên thuốc kính nổi, mờ nền phía sau */
+  .tabs {
+    position: fixed;
+    left: 12px; right: 12px;
+    bottom: calc(var(--nav-gap) + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: var(--nav-h);
+    margin: 0;
+    padding: 6px;
+    flex-wrap: nowrap;
+    gap: 4px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.28) 100%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow:
+      0 10px 30px rgba(15,23,42,0.18),
+      0 2px 6px rgba(15,23,42,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.95),
+      inset 0 -1px 0 rgba(255,255,255,0.30),
+      inset 0 0 14px rgba(255,255,255,0.35);
+    z-index: 990;
+    overflow: hidden;
+  }
+  /* Vệt sáng phản chiếu phía trên (đứng yên) */
+  .tabs::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0));
+    border-radius: 26px 26px 0 0;
+    pointer-events: none;
+  }
+
+  .tabs .tab {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #475569;
+    text-align: center;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    /* Không hiệu ứng chuyển động: đổi tab là đổi ngay */
+    transition: none !important;
+    transform: none !important;
+  }
+  .tabs .tab:hover,
+  .tabs .tab:active,
+  .tabs .tab:not(.active):hover { transform: none !important; background: transparent; }
+
+  .tab-full { display: none; }
+  .tab-short { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.2; }
+  .tab-ico { margin: 0; font-size: 1.25rem; line-height: 1; transition: none; transform: none; }
+
+  /* Tab đang chọn: viên kính sáng nằm trong thanh */
+  .tabs .tab.active {
+    color: var(--primary);
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.45));
+    border-color: rgba(255,255,255,0.9);
+    box-shadow:
+      0 3px 10px rgba(37,99,235,0.18),
+      inset 0 1px 0 rgba(255,255,255,1),
+      inset 0 -1px 0 rgba(37,99,235,0.08);
+  }
+
+  /* Thanh nền trượt của desktop không dùng trên mobile */
+  .tab-indicator { display: none !important; }
+
+  /* 3 nút thao tác nhanh: nhỏ, nằm ngay trên thanh tab */
+  .fab {
+    width: 46px; height: 46px;
+    font-size: 1.3rem;
+    right: 16px;
+    bottom: calc(var(--nav-h) + var(--nav-gap) + 12px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(145deg, rgba(59,130,246,0.95), rgba(37,99,235,0.92));
+    border: 1px solid rgba(255,255,255,0.5);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.40), inset 0 1px 0 rgba(255,255,255,0.55);
+  }
+  .action-buttons {
+    right: 72px;
+    bottom: calc(var(--nav-h) + var(--nav-gap) + 16px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+  .action-btn {
+    width: 38px; height: 38px;
+    font-size: 1rem;
+    background: linear-gradient(135deg, rgba(255,255,255,0.70), rgba(255,255,255,0.35));
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.8);
+    box-shadow: 0 4px 12px rgba(15,23,42,0.14), inset 0 1px 0 rgba(255,255,255,0.95);
+  }
+
+  /* ---- Khoá cứng vị trí: thanh tab luôn đứng yên ---- */
+  html, body { overscroll-behavior-y: none; }
+  .tabs, .fab, .action-buttons {
+    transform: translate3d(0,0,0);          /* tách layer riêng, không giật khi cuộn */
+    -webkit-transform: translate3d(0,0,0);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  .tabs { top: auto !important; contain: layout paint; }
+  /* Đang gõ bàn phím: ẩn thanh để nó không bị đẩy lên theo bàn phím */
+  body.kbd-open .tabs,
+  body.kbd-open .fab,
+  body.kbd-open .action-buttons { display: none !important; }
+}
   </style>
 </head>
 <body>
@@ -1690,10 +1934,10 @@ body { overflow-x: clip; }
     </div>
 
   <div class="tabs">
-    <div class="tab active" onclick="switchTab(0)">📋 Hợp đồng đang xử lý</div>
-    <div class="tab" onclick="switchTab(1)">🚗 Quản lý xe</div>
-    <div class="tab" onclick="switchTab(2)">📊 Lịch sử & Doanh thu</div>
-    <div class="tab" onclick="switchTab(3)" id="proTab">⭐ Bộ quản lý Pro</div>
+    <div class="tab active" onclick="switchTab(0)"><span class="tab-ico">📋</span><span class="tab-full">Hợp đồng đang xử lý</span><span class="tab-short">Hợp đồng</span></div>
+    <div class="tab" onclick="switchTab(1)"><span class="tab-ico">🚗</span><span class="tab-full">Quản lý xe</span><span class="tab-short">Xe</span></div>
+    <div class="tab" onclick="switchTab(2)"><span class="tab-ico">📊</span><span class="tab-full">Lịch sử & Doanh thu</span><span class="tab-short">Lịch sử</span></div>
+    <div class="tab" onclick="switchTab(3)" id="proTab"><span class="tab-ico">⭐</span><span class="tab-full">Bộ quản lý Pro</span><span class="tab-short">QL Pro</span></div>
   </div>
 
     <!-- Tab 0 -->
@@ -2558,7 +2802,7 @@ body { overflow-x: clip; }
   </div>
 
   <div class="version">
-    CarRent v2.5 - (2026) 
+    CarRent v2.6 - (2026) 
   </div>
 
   <!-- Loading Overlay -->
@@ -5376,7 +5620,7 @@ async function initApp() {
     checkProAccess();
   }
 
-  console.log("🚀 CarRent v2.5 (chọn xe ngoài + đổi xe + đăng nhập)");
+  console.log("🚀 CarRent v2.6 (chọn xe ngoài + đổi xe + đăng nhập)");
 }
 
 function formatPriceInput(e) {
@@ -6233,6 +6477,23 @@ function viewContractFromPopup() {
   function boot() { init(); initTabs(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+<script>
+(function () {
+  var mq = window.matchMedia('(max-width: 768px)');
+  function isField(el) {
+    return el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) &&
+           !/^(checkbox|radio|button|submit|file|range|color)$/.test(el.type || '');
+  }
+  document.addEventListener('focusin', function (e) {
+    if (mq.matches && isField(e.target)) document.body.classList.add('kbd-open');
+  });
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      if (!isField(document.activeElement)) document.body.classList.remove('kbd-open');
+    }, 50);
+  });
 })();
 </script>
 </body>
