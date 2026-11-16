@@ -1599,20 +1599,9 @@ body { overflow-x: clip; }
                        inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 18px rgba(255,255,255,0.35);
 }
 
-/* Nền có màu để kính có thứ để "khúc xạ" (đứng yên, không chuyển động) */
-body, body.pro-mode {
-  background: linear-gradient(135deg, #eef4ff 0%, #e4f4ff 45%, #f1eaff 100%) !important;
-  background-attachment: fixed !important;
-}
-body::before {
-  content: "";
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(520px 420px at 12% 8%,   rgba(59,130,246,0.30), transparent 70%),
-    radial-gradient(480px 400px at 92% 22%,  rgba(168,85,247,0.22), transparent 70%),
-    radial-gradient(560px 460px at 30% 96%,  rgba(14,165,233,0.25), transparent 70%),
-    radial-gradient(420px 360px at 98% 92%,  rgba(236,72,153,0.16), transparent 70%);
-}
+/* Nền xám nhạt (một màu phẳng, không gradient) */
+body, body.pro-mode { background: #f0f2f5 !important; }
+body::before { content: none; }
 
 /* Khối kính chính */
 .card, .pro-card, .pro-tabs, .pro-stat-card {
@@ -1639,7 +1628,7 @@ body::before {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-#loginScreen { background: linear-gradient(135deg, #eef4ff 0%, #e4f4ff 45%, #f1eaff 100%); }
+#loginScreen { background: #f0f2f5; }
 
 /* Nút tròn trên topbar & nút nhanh: kính */
 .profile-btn, .notif-btn, .action-btn {
@@ -1879,7 +1868,7 @@ body.pro-mode { padding-top: calc(5px + env(safe-area-inset-top, 0px)) !importan
     content: "";
     position: fixed; left: 0; right: 0; bottom: 0;
     height: calc(var(--nav-h) + var(--nav-gap) * 2 + env(safe-area-inset-bottom, 0px) + 12px);
-    background: rgba(238,244,255,0.88);
+    background: rgba(240,242,245,0.92);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 16px), transparent);
