@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-visual">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual">
   <title>CarRent - Quản Lý Thuê Xe</title>
   
 <!-- ==================== PWA ICONS & MANIFEST ==================== -->
@@ -1624,17 +1624,21 @@ body::before {
 }
 .pro-stat-card { background: linear-gradient(135deg, rgba(255,255,255,0.55), rgba(255,255,255,0.28)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 12px rgba(15,23,42,0.05); }
 
-/* Hộp thoại / popup / menu: kính đặc hơn để chữ dễ đọc */
+/* Hộp thoại / popup / menu: KHÔNG dùng glass (nền đặc) để tránh giật lag */
 .modal-content, .action-popup-content, .pro-modal-box, .login-box,
 .profile-dropdown, .notif-dropdown {
-  background: var(--glass-fill-strong) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
-  backdrop-filter: blur(26px) saturate(180%);
-  border: var(--glass-border);
-  box-shadow: var(--glass-shadow-lg) !important;
+  background: #fff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid rgba(226,232,240,0.9);
+  box-shadow: 0 20px 50px rgba(15,23,42,0.25) !important;
 }
-.modal-header { background: rgba(255,255,255,0.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.modal, .action-popup, .pro-modal-overlay { background: rgba(15,23,42,0.30); }
+.modal-header { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.modal, .action-popup, .pro-modal-overlay {
+  background: rgba(15,23,42,0.40);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 #loginScreen { background: linear-gradient(135deg, #eef4ff 0%, #e4f4ff 45%, #f1eaff 100%); }
 
 /* Nút tròn trên topbar & nút nhanh: kính */
@@ -1656,10 +1660,8 @@ body::before {
 
 /* Ô nhập liệu & lựa chọn: kính mờ */
 input, select, textarea, .pro-controls input, .pro-controls select {
-  background: rgba(255,255,255,0.55);
+  background: rgba(255,255,255,0.70);
   border: 1.5px solid rgba(203,213,225,0.85);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 input:focus, select:focus, textarea:focus { background: rgba(255,255,255,0.85); }
 .type-btn { background: rgba(255,255,255,0.45); border-color: rgba(203,213,225,0.85); }
@@ -1697,6 +1699,11 @@ th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.5
   .login-box, .profile-dropdown, .notif-dropdown { background: #fff !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
+/* Tai thỏ / thanh trạng thái iOS */
+body { padding-top: calc(15px + env(safe-area-inset-top, 0px)); }
+body.pro-mode { padding-top: calc(5px + env(safe-area-inset-top, 0px)) !important; }
+#proBackBtn { top: calc(20px + env(safe-area-inset-top, 0px)); }
+
 /* Đổi tab: không hiệu ứng trượt/trồi lên nữa */
 .tab-enter-right, .tab-enter-left { animation: none !important; }
 
@@ -1715,10 +1722,12 @@ th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.5
   /* Thanh tab: viên thuốc kính nổi, mờ nền phía sau */
   .tabs {
     position: fixed;
-    left: 12px; right: 12px;
+    left: max(14px, env(safe-area-inset-left, 0px));
+    right: max(14px, env(safe-area-inset-right, 0px));
     bottom: calc(var(--nav-gap) + env(safe-area-inset-bottom, 0px));
     width: auto;
-    height: var(--nav-h);
+    height: auto;
+    min-height: var(--nav-h);
     margin: 0;
     padding: 6px;
     flex-wrap: nowrap;
@@ -1735,7 +1744,6 @@ th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.5
       inset 0 -1px 0 rgba(255,255,255,0.30),
       inset 0 0 14px rgba(255,255,255,0.35);
     z-index: 990;
-    overflow: hidden;
   }
   /* Vệt sáng phản chiếu phía trên (đứng yên) */
   .tabs::before {
@@ -1757,11 +1765,11 @@ th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.5
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 4px 2px;
+    gap: 3px;
+    padding: 6px 2px;
     border-radius: 20px;
     border: 1px solid transparent;
-    font-size: 0.7rem;
+    font-size: clamp(0.62rem, 2.8vw, 0.72rem);
     font-weight: 600;
     color: #475569;
     text-align: center;
@@ -1776,8 +1784,8 @@ th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.5
   .tabs .tab:not(.active):hover { transform: none !important; background: transparent; }
 
   .tab-full { display: none; }
-  .tab-short { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.2; }
-  .tab-ico { margin: 0; font-size: 1.25rem; line-height: 1; transition: none; transform: none; }
+  .tab-short { display: block; overflow: visible; max-width: none; line-height: 1.25; letter-spacing: -0.1px; }
+  .tab-ico { margin: 0; font-size: clamp(1.05rem, 5.2vw, 1.25rem); line-height: 1.2; transition: none; transform: none; }
 
   /* Tab đang chọn: viên kính sáng nằm trong thanh */
   .tabs .tab.active {
@@ -1826,17 +1834,27 @@ th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.5
     will-change: transform;
     backface-visibility: hidden;
   }
-  .tabs { top: auto !important; contain: layout paint; }
+  .tabs { top: auto !important; }
   /* Đang gõ bàn phím: ẩn thanh để nó không bị đẩy lên theo bàn phím */
   body.kbd-open .tabs,
   body.kbd-open .fab,
   body.kbd-open .action-buttons { display: none !important; }
 
   /* ---- Tối ưu không gian + tách nội dung khỏi thanh tab ---- */
-  :root { --nav-h: 56px; --nav-gap: 8px; }
+  :root { --nav-h: 58px; --nav-gap: 12px; }
   body {
-    padding: 8px 8px calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom, 0px) + 64px);
+    padding: calc(8px + env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px))
+             calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom, 0px) + 64px)
+             max(8px, env(safe-area-inset-left, 0px));
   }
+  #proBackBtn { top: calc(15px + env(safe-area-inset-top, 0px)); }
+
+  /* iOS Safari tự zoom/cuộn khi ô nhập chữ nhỏ hơn 16px -> ép đúng 16px */
+  input, select, textarea { font-size: 16px !important; }
+  /* Khi có pop-up: khoá cuộn trang phía sau, pop-up không "chảy" sang nền */
+  body.modal-open { overflow: hidden; }
+  .modal, .action-popup, .pro-modal-overlay { overscroll-behavior: contain; }
+  .modal-content { max-height: 92vh; max-height: 92dvh; }
   .app-topbar { margin-bottom: 10px; }
   .app-topbar h1 { font-size: 1.25rem; }
   .card { padding: 12px; border-radius: 16px; margin-bottom: 10px; }
@@ -1849,11 +1867,11 @@ th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.5
   .filter-row { flex-wrap: nowrap !important; gap: 8px !important; margin-bottom: 10px !important; }
   #searchInput {
     flex: 1 1 auto; min-width: 0 !important; width: auto;
-    padding: 10px 12px !important; margin-bottom: 0; font-size: 0.9rem;
+    padding: 10px 12px !important; margin-bottom: 0;
   }
   #statusFilter {
-    flex: 0 0 112px; width: 112px; min-width: 0 !important;
-    padding: 10px 6px !important; margin-bottom: 0; font-size: 0.85rem;
+    flex: 0 0 132px; width: 132px; min-width: 0 !important;
+    padding: 10px 6px !important; margin-bottom: 0;
   }
 
   /* Vùng đệm đáy: nội dung dừng phía trên thanh tab, mờ dần, không bị đè */
@@ -6453,6 +6471,20 @@ function viewContractFromPopup() {
   const CLOSE_MS = 240;
   const isVis = v => !!v && v !== 'none';
 
+  function resetPopupScroll(el) {
+    const reset = () => {
+      el.scrollTop = 0;
+      el.querySelectorAll('*').forEach(n => { if (n.scrollTop) n.scrollTop = 0; });
+    };
+    reset();
+    requestAnimationFrame(reset);
+  }
+  function syncScrollLock() {
+    const any = Array.from(document.querySelectorAll('.modal, .action-popup, .pro-modal-overlay'))
+      .some(n => isVis(n.style.display));
+    document.body.classList.toggle('modal-open', any);
+  }
+
   function enhance(el) {
     if (el.__animPopup) return;
     el.__animPopup = true;
@@ -6463,7 +6495,10 @@ function viewContractFromPopup() {
     const mo = new MutationObserver(() => {
       if (closing) return;                       // đang chạy zoom out: bỏ qua
       const d = el.style.display;
-      if (isVis(d)) { wasVisible = true; lastDisplay = d; return; }
+      if (isVis(d)) {
+        if (!wasVisible) resetPopupScroll(el);   // vừa mở: luôn cuộn từ đầu
+        wasVisible = true; lastDisplay = d; syncScrollLock(); return;
+      }
       if (!wasVisible) return;                   // vốn đang ẩn
       // Vừa bị đóng -> giữ hiển thị, chạy zoom out, rồi ẩn thật
       closing = true;
@@ -6475,6 +6510,7 @@ function viewContractFromPopup() {
         el.style.display = 'none';
         mo.takeRecords();
         closing = false; wasVisible = false; timer = null;
+        syncScrollLock();
       }, CLOSE_MS);
     });
     mo.observe(el, { attributes: true, attributeFilter: ['style'] });
