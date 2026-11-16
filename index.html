@@ -1697,6 +1697,9 @@ th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.5
   .login-box, .profile-dropdown, .notif-dropdown { background: #fff !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
+/* Đổi tab: không hiệu ứng trượt/trồi lên nữa */
+.tab-enter-right, .tab-enter-left { animation: none !important; }
+
 /* ==================== MOBILE: THANH TAB KIỂU LIQUID GLASS ==================== */
 /* Desktop: hiện tên đầy đủ, ẩn tên rút gọn */
 .tab-short { display: none; }
@@ -1828,6 +1831,48 @@ th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.5
   body.kbd-open .tabs,
   body.kbd-open .fab,
   body.kbd-open .action-buttons { display: none !important; }
+
+  /* ---- Tối ưu không gian + tách nội dung khỏi thanh tab ---- */
+  :root { --nav-h: 56px; --nav-gap: 8px; }
+  body {
+    padding: 8px 8px calc(var(--nav-h) + var(--nav-gap) + env(safe-area-inset-bottom, 0px) + 64px);
+  }
+  .app-topbar { margin-bottom: 10px; }
+  .app-topbar h1 { font-size: 1.25rem; }
+  .card { padding: 12px; border-radius: 16px; margin-bottom: 10px; }
+  .card h2 { font-size: 1.05rem; }
+  .card > div:first-child { margin-bottom: 12px !important; gap: 8px !important; }
+  .card > div:first-child .btn { padding: 8px 12px; font-size: 0.85rem; }
+  .rev-filter { padding: 12px !important; margin: 12px 0 !important; gap: 8px !important; }
+
+  /* Ô tìm khách + lọc trạng thái: chung một hàng, gọn */
+  .filter-row { flex-wrap: nowrap !important; gap: 8px !important; margin-bottom: 10px !important; }
+  #searchInput {
+    flex: 1 1 auto; min-width: 0 !important; width: auto;
+    padding: 10px 12px !important; margin-bottom: 0; font-size: 0.9rem;
+  }
+  #statusFilter {
+    flex: 0 0 112px; width: 112px; min-width: 0 !important;
+    padding: 10px 6px !important; margin-bottom: 0; font-size: 0.85rem;
+  }
+
+  /* Vùng đệm đáy: nội dung dừng phía trên thanh tab, mờ dần, không bị đè */
+  body::after {
+    content: "";
+    position: fixed; left: 0; right: 0; bottom: 0;
+    height: calc(var(--nav-h) + var(--nav-gap) * 2 + env(safe-area-inset-bottom, 0px) + 12px);
+    background: rgba(238,244,255,0.88);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(to top, #000 calc(100% - 16px), transparent);
+    z-index: 980;
+  }
+  body.pro-mode::after, body.kbd-open::after { display: none; }
+
+  /* Thanh tab & nút nhanh theo kích thước mới */
+  .fab { bottom: calc(var(--nav-h) + var(--nav-gap) + 10px + env(safe-area-inset-bottom, 0px)); }
+  .action-buttons { bottom: calc(var(--nav-h) + var(--nav-gap) + 14px + env(safe-area-inset-bottom, 0px)); }
 }
   </style>
 </head>
@@ -1949,11 +1994,11 @@ th, td, .pro-table th, .pro-table td { border-bottom-color: rgba(203,213,225,0.5
         </button>
       </div>
 
-      <div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
+      <div class="filter-row" style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
         <input type="text" id="searchInput" placeholder="🔎 Tìm tên khách, SĐT, biển số..." 
                style="flex:1; min-width:250px; padding:14px; border:2px solid #e2e8f0; border-radius:12px;">
         <select id="statusFilter" style="padding:14px; border:2px solid #e2e8f0; border-radius:12px; min-width:170px;">
-          <option value="all">Tất cả trạng thái</option>
+          <option value="all">Tất cả</option>
           <option value="Chưa nhận xe">Chưa nhận xe</option>
           <option value="Đang thuê">Đang thuê</option>
         </select>
@@ -6495,6 +6540,9 @@ function viewContractFromPopup() {
     }, 50);
   });
 })();
+</script>
+<script>
+if (window.Chart) { Chart.defaults.animation = false; }
 </script>
 </body>
 </html>
