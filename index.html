@@ -1979,6 +1979,7 @@ body.pro-mode { padding-top: calc(5px + env(safe-area-inset-top, 0px)) !importan
               </div>
             </div>
             <button class="rename-btn" onclick="openRenameModal()"><i class="fas fa-pen"></i> Đổi tên hiển thị</button>
+            <button class="rename-btn" onclick="openHolidayModal()"><i class="fas fa-cog"></i> Cài đặt ngày lễ</button>
             <button class="logout-btn" onclick="signOutUser()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
           </div>
         </div>
@@ -2577,6 +2578,31 @@ body.pro-mode { padding-top: calc(5px + env(safe-area-inset-top, 0px)) !importan
       </div>
     </div>   <!-- ← Đóng action-popup-content -->
   </div>     <!-- ← Đóng actionPopup -->
+
+  <!-- Holiday Settings Modal -->
+  <div id="holidayModal" class="modal">
+    <div class="modal-content" style="max-width:480px;max-height:85vh;overflow-y:auto;">
+      <div class="modal-header">
+        <h2><i class="fas fa-calendar-day"></i> Cài đặt ngày lễ</h2>
+        <span class="close" onclick="closeHolidayModal()">&times;</span>
+      </div>
+      <label style="display:block"><input type="radio" name="holidayMode" value="default" style="width:auto" onchange="setHolidayMode(this.value)"> Lịch nghỉ lễ Việt Nam (mặc định)</label>
+      <label style="display:block"><input type="radio" name="holidayMode" value="custom" style="width:auto" onchange="setHolidayMode(this.value)"> Tự chọn ngày lễ</label>
+      <div id="holidayEditor">
+        <label>Từ ngày</label><input type="date" id="holidayFrom">
+        <label>Đến ngày (bỏ trống nếu chỉ 1 ngày)</label><input type="date" id="holidayTo">
+        <label>Tên ngày lễ</label><input type="text" id="holidayName" maxlength="60" placeholder="Ví dụ: Lễ hội địa phương">
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="addHoliday()">Thêm ngày lễ</button>
+          <button type="button" class="btn btn-secondary" onclick="copyDefaultHolidays()">Chép từ lịch mặc định</button>
+        </div>
+      </div>
+      <label style="margin-top:14px;display:block">Danh sách ngày lễ năm</label>
+      <select id="holidayYear" onchange="renderHolidayList()"></select>
+      <p id="holidaySource"></p>
+      <div id="holidayList"></div>
+    </div>
+  </div>
 
   <!-- Rename Display Name Modal -->
   <div id="renameModal" class="modal">
@@ -3484,7 +3510,163 @@ function closeNotifDetailModal() {
 
 // ==================== BIẾN TOÀN CỤC ====================
 let cars = [], contracts = [];
-let holidays = ["2026-01-01", "2026-04-25","2026-04-26","2026-04-27", "2026-04-28","2026-04-29", "2026-04-30", "2026-05-01", "2026-05-02","2026-05-03","2026-09-02"];
+// ==================== NGÀY LỄ ====================
+const HOLIDAY_API = 'https://apibox.io.vn/v1/vn-holidays';
+const HOLIDAY_CACHE = 'carrent_vn_holidays';
+let holidayMode = 'default';   // 'default' | 'custom'
+let customHolidays = {};       // { 'YYYY-MM-DD': 'Tên' }
+let apiHolidays = {};          // { năm: { 'YYYY-MM-DD': 'Tên' } }
+let holidays = new Map();      // danh sách đang dùng để tính giá
+
+function dateRange(from, to) {
+  const out = [], d = new Date(from + 'T00:00:00Z'), end = new Date(to + 'T00:00:00Z');
+  while (d <= end) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+  return out;
+}
+
+// Lịch dự phòng (kỳ nghỉ của khối công chức), dùng khi không gọi được API
+const BUILTIN_HOLIDAYS = {};
+[['2026-01-01','2026-01-04','Tết Dương lịch'], ['2026-02-14','2026-02-22','Tết Nguyên đán'],
+ ['2026-04-25','2026-04-27','Giỗ Tổ Hùng Vương'], ['2026-04-30','2026-05-03','30/4 - 1/5'],
+ ['2026-08-29','2026-09-02','Quốc khánh'], ['2026-11-24','2026-11-24','Ngày Văn hóa Việt Nam'],
+ ['2027-01-01','2027-01-03','Tết Dương lịch'], ['2027-02-04','2027-02-10','Tết Nguyên đán'],
+ ['2027-04-16','2027-04-18','Giỗ Tổ Hùng Vương'], ['2027-04-30','2027-05-03','30/4 - 1/5'],
+ ['2027-07-27','2027-07-27','Ngày Thương binh - Liệt sĩ'], ['2027-09-02','2027-09-05','Quốc khánh'],
+ ['2027-11-24','2027-11-24','Ngày Văn hóa Việt Nam']
+].forEach(([a, b, name]) => dateRange(a, b).forEach(d => {
+  (BUILTIN_HOLIDAYS[d.slice(0, 4)] ||= {})[d] = name;
+}));
+
+function rebuildHolidays() {
+  const src = holidayMode === 'custom'
+    ? customHolidays
+    : Object.assign({}, ...Object.values({ ...BUILTIN_HOLIDAYS, ...apiHolidays }));
+  holidays = new Map(Object.entries(src).sort((a, b) => a[0].localeCompare(b[0])));
+}
+
+function toIsoDate(v) {
+  const s = String(v || '').trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+}
+
+// Đọc linh hoạt: tìm mọi mục có ngày (hoặc khoảng ngày) trong JSON trả về
+function parseHolidayJson(node, out = {}) {
+  if (!node || typeof node !== 'object') return out;
+  const from = toIsoDate(node.date || node.solar_date || node.solarDate || node.start_date || node.startDate || node.ngay);
+  if (from && node.is_holiday !== false && node.isHoliday !== false && node.is_day_off !== false) {
+    const to = toIsoDate(node.end_date || node.endDate) || from;
+    const name = node.name_vi || node.name || node.title || node.ten || node.description || 'Ngày lễ';
+    dateRange(from, to).slice(0, 31).forEach(d => out[d] = String(name));
+  }
+  Object.values(node).forEach(v => parseHolidayJson(v, out));
+  return out;
+}
+
+async function loadApiHolidays() {
+  try { apiHolidays = JSON.parse(localStorage.getItem(HOLIDAY_CACHE)) || {}; } catch (e) {}
+  rebuildHolidays();
+  const y = new Date().getFullYear();
+  for (const year of [y, y + 1]) {
+    try {
+      const res = await fetch(`${HOLIDAY_API}?year=${year}`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const all = parseHolidayJson(await res.json());
+      const list = Object.fromEntries(Object.entries(all).filter(([d]) => d.startsWith(year + '-')));
+      if (Object.keys(list).length) apiHolidays[year] = list;
+    } catch (e) { console.warn('Không lấy được lịch lễ từ API, dùng lịch có sẵn:', e.message); }
+  }
+  try { localStorage.setItem(HOLIDAY_CACHE, JSON.stringify(apiHolidays)); } catch (e) {}
+  refreshHolidayViews();
+}
+
+function applyHolidaySettings(cfg) {
+  holidayMode = cfg && cfg.mode === 'custom' ? 'custom' : 'default';
+  customHolidays = {};
+  ((cfg && cfg.list) || []).forEach(h => customHolidays[h.date] = h.name);
+  rebuildHolidays();
+  if (document.getElementById('holidayModal').style.display === 'flex') renderHolidayList();
+}
+
+function refreshHolidayViews() {
+  rebuildHolidays();
+  renderHolidayList();
+  renderAll();
+}
+
+async function saveHolidaySettings() {
+  refreshHolidayViews();
+  try {
+    await dataRef.child('holidaySettings').set({
+      mode: holidayMode,
+      list: Object.entries(customHolidays).map(([date, name]) => ({ date, name }))
+    });
+    showToast('Đã lưu cài đặt ngày lễ');
+  } catch (e) { alert('Lỗi lưu ngày lễ: ' + e.message); }
+}
+
+function openHolidayModal() {
+  closeProfileDropdown();
+  document.getElementById('holidayModal').style.display = 'flex';
+  document.getElementById('holidayYear').innerHTML = '';
+  renderHolidayList();
+}
+function closeHolidayModal() { document.getElementById('holidayModal').style.display = 'none'; }
+
+function setHolidayMode(mode) {
+  if (!guardAgainstLock()) return renderHolidayList();
+  holidayMode = mode;
+  saveHolidaySettings();
+}
+
+function addHoliday() {
+  if (!guardAgainstLock()) return;
+  const from = document.getElementById('holidayFrom').value;
+  const to = document.getElementById('holidayTo').value || from;
+  const name = document.getElementById('holidayName').value.trim() || 'Ngày lễ';
+  if (!from || to < from) return alert('Chọn ngày bắt đầu, ngày kết thúc không được trước ngày bắt đầu.');
+  const days = dateRange(from, to);
+  if (days.length > 31) return alert('Mỗi lần chỉ thêm tối đa 31 ngày.');
+  days.forEach(d => customHolidays[d] = name);
+  ['holidayFrom', 'holidayTo', 'holidayName'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('holidayYear').innerHTML = `<option>${from.slice(0, 4)}</option>`;
+  saveHolidaySettings();
+}
+
+function removeHoliday(date) {
+  if (!guardAgainstLock()) return;
+  delete customHolidays[date];
+  saveHolidaySettings();
+}
+
+function copyDefaultHolidays() {
+  if (!guardAgainstLock()) return;
+  Object.assign(customHolidays, ...Object.values({ ...BUILTIN_HOLIDAYS, ...apiHolidays }));
+  saveHolidaySettings();
+}
+
+function renderHolidayList() {
+  const custom = holidayMode === 'custom';
+  document.querySelectorAll('input[name="holidayMode"]').forEach(r => r.checked = r.value === holidayMode);
+  document.getElementById('holidayEditor').style.display = custom ? 'block' : 'none';
+  const sel = document.getElementById('holidayYear');
+  const now = String(new Date().getFullYear());
+  const years = [...new Set([now, ...[...holidays.keys()].map(d => d.slice(0, 4))])].sort();
+  const year = years.includes(sel.value) ? sel.value : now;
+  sel.innerHTML = years.map(y => `<option ${y === year ? 'selected' : ''}>${y}</option>`).join('');
+  const rows = [...holidays].filter(([d]) => d.startsWith(year));
+  document.getElementById('holidaySource').textContent = `${rows.length} ngày. Nguồn: ` +
+    (custom ? 'bạn tự chọn' : apiHolidays[year] ? 'API apibox.io.vn' : BUILTIN_HOLIDAYS[year] ? 'lịch có sẵn trong ứng dụng' : 'chưa có dữ liệu');
+  const weekday = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  document.getElementById('holidayList').innerHTML = rows.map(([d, name]) =>
+    `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #8883">
+      <b>${weekday[new Date(d + 'T00:00:00Z').getUTCDay()]} ${formatDate(d)}</b>
+      <span style="flex:1">${escapeNotifText(name)}</span>
+      ${custom ? `<button type="button" class="btn btn-secondary" onclick="removeHoliday('${d}')" aria-label="Xoá ngày ${formatDate(d)}">Xoá</button>` : ''}
+    </div>`).join('') || '<p>Chưa có ngày lễ nào trong năm này.</p>';
+}
 
 let currentScheduleCarId = null;
 let currentMonth = new Date().getMonth();
@@ -3645,6 +3827,8 @@ console.log("Số lượng xe:", cars.length, "| Số hợp đồng:", contracts
       cars = Array.isArray(data.cars) ? data.cars : [];
       contracts = Array.isArray(data.contracts) ? data.contracts : [];
 
+      applyHolidaySettings(data.holidaySettings);
+
       let migrated = false;
       contracts.forEach(c => {
         if (!c.rentHalf) { c.rentHalf = 'full'; migrated = true; }
@@ -3748,7 +3932,7 @@ function isDateOverlap(rentDate, returnDate, plate, excludeId = null) {
   );
 }
 
-function isHoliday(d) { return holidays.includes(d); }
+function isHoliday(d) { return holidays.has(d); }
 function getDayType(d) {
   const day = new Date(d).getDay();
   return (day === 0 || day === 6) ? "weekend" : "normal";
@@ -5574,6 +5758,7 @@ if (carId) {
 let appInitialized = false;
 
 async function initApp() {
+  loadApiHolidays();
   await loadData();
       // === MIGRATION: Sửa dữ liệu cũ có undefined ===
       contracts.forEach(c => {
