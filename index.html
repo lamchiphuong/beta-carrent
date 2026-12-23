@@ -21,6 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="CarRent">
 
   <!-- Chung cho cả Android/Chrome: màu thanh trạng thái + tên rút gọn -->
+  <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#2563eb">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="application-name" content="CarRent">
@@ -1938,6 +1939,8 @@ body.pro-mode { padding-top: calc(5px + env(safe-area-inset-top, 0px)) !importan
         <i class="fas fa-spinner fa-spin"></i> Đang xử lý...
       </div>
       <div class="login-error" id="loginError"></div>
+      <button type="button" class="logout-btn pwa-install" hidden onclick="installApp()"><i class="fas fa-download"></i> Cài đặt ứng dụng</button>
+
     </div>
   </div>
 
@@ -1980,6 +1983,7 @@ body.pro-mode { padding-top: calc(5px + env(safe-area-inset-top, 0px)) !importan
             </div>
             <button class="rename-btn" onclick="openRenameModal()"><i class="fas fa-pen"></i> Đổi tên hiển thị</button>
             <button class="rename-btn" onclick="openHolidayModal()"><i class="fas fa-cog"></i> Cài đặt ngày lễ</button>
+            <button type="button" class="logout-btn pwa-install" hidden onclick="installApp()"><i class="fas fa-download"></i> Cài đặt ứng dụng</button>
             <button class="logout-btn" onclick="signOutUser()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
           </div>
         </div>
@@ -6753,6 +6757,21 @@ function viewContractFromPopup() {
 </script>
 <script>
 if (window.Chart) { Chart.defaults.animation = false; }
+</script>
+<style>.pwa-install[hidden]{display:none!important}</style>
+<script>
+// ===== Cài đặt ứng dụng (Chrome) =====
+let installEvent = null;
+const showInstall = v => document.querySelectorAll('.pwa-install').forEach(b => b.hidden = !v);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; showInstall(true); });
+window.addEventListener('appinstalled', () => { installEvent = null; showInstall(false); });
+async function installApp() {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null; showInstall(false);
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
 </script>
 </body>
 </html>
